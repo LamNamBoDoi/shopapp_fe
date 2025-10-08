@@ -4,7 +4,9 @@ import 'package:get/get.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 import 'package:shopapp_v1/controller/auth_controller.dart';
 import 'package:shopapp_v1/controller/user_controller.dart';
-import 'package:shopapp_v1/screen/sign_in/splash_loading_screen.dart';
+import 'package:shopapp_v1/screen/dashboard/dashboard_screen.dart';
+import 'package:shopapp_v1/screen/home/home_screen.dart';
+import 'package:shopapp_v1/screen/splash/splash_screen.dart';
 import 'package:shopapp_v1/screen/sign_up/sign_up_screen.dart';
 import 'package:shopapp_v1/utils/color_resource.dart';
 import 'package:shopapp_v1/view/custom_button.dart';
@@ -105,23 +107,19 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                   CustomButton(
                       labelButton: "Login",
-                      onTap: () {
+                      onTap: () async {
                         // Navigator.push(
                         //   context,
                         //   MaterialPageRoute(
                         //       builder: (context) => DashboardScreen()),
                         // );
-                        ctl
+                        await ctl
                             .login(phoneNumberCtrl.text, passwordCtrl.text)
                             .then((value) async {
                           if (value == 200) {
                             await Get.find<UserController>().getCurrentUser();
                             Get.find<PersistentTabController>().jumpToTab(0);
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const SplashLoadingScreen()),
-                            );
+                            Get.offAll(DashboardScreen());
                           } else {
                             showCustomFlash(
                                 "Tài khoản hoặc mật khẩu không đúng".tr,
@@ -164,6 +162,28 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
             );
           }),
+          Positioned(
+            top: 40,
+            left: 10,
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black12,
+                    blurRadius: 6,
+                  ),
+                ],
+              ),
+              child: IconButton(
+                onPressed: () {
+                  Get.back();
+                },
+                icon: Icon(Icons.arrow_back),
+              ),
+            ),
+          )
         ],
       )),
     );

@@ -22,4 +22,8 @@ class OrderRepo {
   Future<Response> getListOrderById({required int orderId}) async {
     return await apiClient.getData("${AppConstants.GET_ORDER_DETAIL}/$orderId");
   }
+
+  Future<Response> getPaymentStatus({required int orderId}) async {
+    return await apiClient.getData("${AppConstants.PAYMENT}/$orderId/status");
+  }
 }

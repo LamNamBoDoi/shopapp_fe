@@ -100,7 +100,6 @@ class _SettingScreenState extends State<SettingScreen> {
         padding: const EdgeInsets.all(16.0),
         child: Obx(() => Column(
               children: [
-                // Language Dropdown
                 CustomDropdownWidget(
                   title: "language".tr,
                   leadingIcon: Icons.language,
@@ -109,10 +108,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   onHeaderTap: () => isSelectedLanguage.toggle(),
                   items: _getLanguageItems(),
                 ),
-
                 const SizedBox(height: 15),
-
-                // Theme Dropdown
                 CustomDropdownWidget(
                   title: "theme".tr,
                   leadingIcon: Icons.color_lens,

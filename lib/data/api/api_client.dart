@@ -146,6 +146,38 @@ class ApiClient extends GetxService {
     }
   }
 
+  Future<Response> putMultipartData({
+    required String uri,
+    required Map<String, String> body,
+    File? file,
+    Map<String, String>? headers,
+  }) async {
+    try {
+      final request = http.MultipartRequest('PUT', Uri.parse(appBaseUrl + uri));
+      request.headers.addAll(headers ?? _mainHeaders);
+      if (foundation.kDebugMode) {
+        logger.i(
+            'Post Multipart Request: ${(appBaseUrl) + uri}\nHeader: ${headers ?? _mainHeaders}');
+      }
+      if (file != null) {
+        request.files.add(await http.MultipartFile.fromPath(
+          'thumbnail',
+          file.path,
+          contentType: MediaType('image', 'jpeg'), // hoặc 'png'
+          filename: file.path.split('/').last,
+        ));
+      }
+
+      request.fields.addAll(body);
+
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+      return handleResponse(response, uri);
+    } catch (e) {
+      return Response(statusCode: 1, statusText: noInternetMessage);
+    }
+  }
+
   Future<Response> putData(String uri, dynamic body,
       {Map<String, String>? headers}) async {
     try {

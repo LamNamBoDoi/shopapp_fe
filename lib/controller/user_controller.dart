@@ -20,8 +20,21 @@ class UserController extends GetxController implements GetxService {
       var responseData = response.body["payload"];
       if (responseData is Map<String, dynamic>) {
         _userCurrent = User.fromJson(responseData);
+        saveUserToPrefs();
       }
     }
+  }
+
+  Future<void> saveUserToPrefs() async {
+    await repo.saveUserCurrent(_userCurrent);
+  }
+
+  Future<void> loadUserFromPrefs() async {
+    await repo.getUserCurrent().then((user) {
+      if (user != null) {
+        _userCurrent = user;
+      }
+    });
   }
 
   Future<int> updateUserInfo(User user, File? image) async {

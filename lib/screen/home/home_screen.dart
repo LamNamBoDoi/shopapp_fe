@@ -24,10 +24,10 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollController.jumpTo(0);
+      Get.find<CategoryController>().getListCategoryPage();
+      productCtl.getListProductPage();
+      productCtl.getProductIds();
     });
-    Get.find<CategoryController>().getListCategoryPage();
-    productCtl.getListProductPage();
-    productCtl.getProductIds();
   }
 
   @override

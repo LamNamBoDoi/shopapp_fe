@@ -5,8 +5,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:shopapp_v1/controller/user_controller.dart';
 import 'package:shopapp_v1/data/model/user.dart';
+import 'package:shopapp_v1/data/model/body/address.dart';
 import 'package:shopapp_v1/utils/app_constants.dart';
 import 'package:shopapp_v1/view/custom_snackbar.dart';
+import 'address_picker_screen.dart';
 
 class InfoScreen extends StatefulWidget {
   InfoScreen({super.key});
@@ -33,9 +35,8 @@ class _InfoScreenState extends State<InfoScreen> {
     phoneCtl.text = user.phoneNumber ?? "";
     addressCtl.text = user.address ?? "";
     try {
-      dobCtl.text = user.dob != null && user.dob!.isNotEmpty
-          ? DateFormat('dd/MM/yyyy').format(DateTime.parse(user.dob!))
-          : "";
+      dobCtl.text =
+          user.dob != null ? DateFormat('dd/MM/yyyy').format(user.dob!) : "";
     } catch (e) {
       dobCtl.text = "";
     }
@@ -64,7 +65,13 @@ class _InfoScreenState extends State<InfoScreen> {
     user.fullname = fullnameCtl.text;
     user.phoneNumber = phoneCtl.text;
     user.address = addressCtl.text;
-    user.dob = dobCtl.text;
+    try {
+      user.dob = dobCtl.text.isNotEmpty
+          ? DateFormat('dd/MM/yyyy').parse(dobCtl.text)
+          : null;
+    } catch (e) {
+      user.dob = null;
+    }
     userCtl.updateUserInfo(user, thumbnail).then((value) {
       if (value == 200) {
         showCustomFlash("Cập nhật thông tin thành công", context,
@@ -109,13 +116,13 @@ class _InfoScreenState extends State<InfoScreen> {
                     CircleAvatar(
                       radius: 50,
                       backgroundColor: Colors.grey[400],
-                      backgroundImage: thumbnail != null && thumbnail != ""
+                      backgroundImage: thumbnail != null
                           ? FileImage(thumbnail!)
                           : (user.thumbnail != null &&
                                   user.thumbnail!.isNotEmpty
                               ? NetworkImage(
                                   "${AppConstants.BASE_URL}${AppConstants.GET_PRODUCT}/images/${user.thumbnail!}")
-                              : null),
+                              : null) as ImageProvider?,
                       child: (thumbnail == null &&
                               (user.thumbnail == null ||
                                   user.thumbnail!.isEmpty))
@@ -146,16 +153,14 @@ class _InfoScreenState extends State<InfoScreen> {
                 ),
               ),
             ),
-            SizedBox(
-              height: 16,
-            ),
+            const SizedBox(height: 16),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 buildInput("Họ và tên", fullnameCtl),
                 buildInput("Số điện thoại", phoneCtl,
                     keyboardType: TextInputType.phone),
-                buildInput("Địa chỉ", addressCtl),
+                buildAddressField(),
                 Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -191,6 +196,47 @@ class _InfoScreenState extends State<InfoScreen> {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           contentPadding:
               const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        ),
+      ),
+    );
+  }
+
+  Widget buildAddressField() {
+    return GestureDetector(
+      onTap: () async {
+        // Parse địa chỉ hiện tại và truyền vào AddressPickerScreen
+        AddressData? currentAddress;
+        if (addressCtl.text.isNotEmpty) {
+          currentAddress = AddressData.fromFullAddress(addressCtl.text);
+        }
+
+        final result = await Get.to(
+            () => AddressPickerScreen(initialAddress: currentAddress));
+
+        if (result != null && result.toString().isNotEmpty) {
+          setState(() {
+            addressCtl.text = result;
+          });
+        }
+      },
+      child: AbsorbPointer(
+        child: Container(
+          margin: const EdgeInsets.symmetric(vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: TextFormField(
+            controller: addressCtl,
+            maxLines: null,
+            minLines: 2,
+            decoration: InputDecoration(
+              labelText: "Địa chỉ",
+              suffixIcon: const Icon(Icons.location_on_outlined),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+              contentPadding:
+                  const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+              alignLabelWithHint: true,
+            ),
+          ),
         ),
       ),
     );

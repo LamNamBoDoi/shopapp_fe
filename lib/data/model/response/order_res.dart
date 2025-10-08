@@ -42,22 +42,26 @@ class OrderResponse {
   factory OrderResponse.fromJson(Map<String, dynamic> json) {
     return OrderResponse(
       id: json['id'],
-      fullName: json['fullName'],
+      fullName: json['fullname'],
       email: json['email'],
-      phoneNumber: json['phoneNumber'],
+      phoneNumber: json['phone_number'],
       address: json['address'],
       note: json['note'],
-      orderDate: DateTime.parse(json['orderDate']),
+      orderDate: json['order_date'] != null
+          ? DateTime.parse(json['order_date'])
+          : null,
       status: json['status'],
-      totalMoney: (json['totalMoney'] as num).toDouble(),
-      shippingMethod: json['shippingMethod'],
-      shippingAddress: json['shippingAddress'],
-      shippingDate: DateTime.parse(json['shippingDate']),
-      trackingNumber: json['trackingNumber'],
-      paymentMethod: json['paymentMethod'],
+      totalMoney: (json['total_money'] as num).toDouble(),
+      shippingMethod: json['shipping_method'],
+      shippingAddress: json['shipping_address'],
+      shippingDate: json['shipping_date'] != null
+          ? DateTime.parse(json['shipping_date'])
+          : null,
+      trackingNumber: json['tracking_number'],
+      paymentMethod: json['payment_method'],
       active: json['active'],
       userId: json['user_id'],
-      orderDetails: (json['order_details'] as List)
+      orderDetails: (json['order_details'] as List? ?? [])
           .map((e) => OrderDetail.fromJson(e))
           .toList(),
     );
@@ -66,19 +70,19 @@ class OrderResponse {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'fullName': fullName,
+      'fullname': fullName,
       'email': email,
-      'phoneNumber': phoneNumber,
+      'phone_number': phoneNumber,
       'address': address,
       'note': note,
-      'orderDate': orderDate?.toIso8601String(),
+      'order_date': orderDate?.toIso8601String(),
       'status': status,
-      'totalMoney': totalMoney,
-      'shippingMethod': shippingMethod,
-      'shippingAddress': shippingAddress,
-      'shippingDate': shippingDate?.toIso8601String(),
-      'trackingNumber': trackingNumber,
-      'paymentMethod': paymentMethod,
+      'total_money': totalMoney,
+      'shipping_method': shippingMethod,
+      'shipping_address': shippingAddress,
+      'shipping_date': shippingDate?.toIso8601String(),
+      'tracking_number': trackingNumber,
+      'payment_method': paymentMethod,
       'active': active,
       'user_id': userId,
       'order_details': orderDetails?.map((e) => e.toJson()).toList(),

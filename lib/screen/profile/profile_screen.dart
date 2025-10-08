@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
+import 'package:shopapp_v1/controller/auth_controller.dart';
 import 'package:shopapp_v1/controller/user_controller.dart';
+import 'package:shopapp_v1/helper/route_helper.dart';
 import 'package:shopapp_v1/screen/info/info_screen.dart';
 import 'package:shopapp_v1/screen/order/order_screen.dart';
 import 'package:shopapp_v1/screen/review/review_screen.dart';
 import 'package:shopapp_v1/screen/setting/setting_screen.dart';
-import 'package:shopapp_v1/screen/sign_in/sign_in_screen.dart';
 import 'package:shopapp_v1/utils/app_constants.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -17,7 +19,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final userCtl = Get.find<UserController>();
-
+  final authCtl = Get.find<AuthController>();
   final List<Map<String, dynamic>> menuItems = [
     {
       'icon': Icons.shopping_bag_outlined,
@@ -201,15 +203,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             SizedBox(height: 24),
 
-            // Logout Button
             Container(
               margin: EdgeInsets.symmetric(horizontal: 16),
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () {
-                  userCtl.clearUser().then((_) {
-                    Get.offAll(SignInScreen());
-                  });
+                onPressed: () async {
+                  if (Get.isRegistered<PersistentTabController>()) {
+                    Get.find<PersistentTabController>().jumpToTab(0);
+                  }
+                  await userCtl.clearUser();
+                  authCtl.logout();
+
+                  await Future.delayed(Duration(milliseconds: 100));
+                  Get.offAllNamed(RouteHelper.dashboard);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: isDark

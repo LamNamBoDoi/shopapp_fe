@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
+import 'package:shopapp_v1/controller/auth_controller.dart';
 import 'package:shopapp_v1/controller/order_controller.dart';
 import 'package:shopapp_v1/controller/product_controller.dart';
 import 'package:shopapp_v1/controller/user_controller.dart';
 import 'package:shopapp_v1/controller/wishlist_controller.dart';
+import 'package:shopapp_v1/helper/route_helper.dart';
 import 'package:shopapp_v1/screen/cart/cart_screen.dart';
 import 'package:shopapp_v1/screen/home/home_screen.dart';
 import 'package:shopapp_v1/screen/like/like_screen.dart';
@@ -18,47 +20,70 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  final PersistentTabController _controller =
+  PersistentTabController get _controller =>
       Get.find<PersistentTabController>();
 
   Future<void> _handleTabChange(int index) async {
     final user = Get.find<UserController>().userCurrent;
+    final authCtl = Get.find<AuthController>();
 
-    try {
-      switch (index) {
-        case 1:
-          await Get.find<ProductController>().getProductIds();
-          Get.find<ProductController>().updateTotalMoney();
-          break;
-        case 2:
-          if (user.id != null) {
-            await Get.find<WishlistController>().getWishlistByUserId(user);
-          }
-          break;
-        case 3:
-          if (user.id != null) {
-            await Get.find<OrderController>().getListOrderByUserId(user.id!);
-          }
-          break;
+    if (index == 1 || index == 2 || index == 3) {
+      if (authCtl.isLoggedIn == false) {
+        Future.microtask(() {
+          _controller.jumpToTab(0);
+        });
+        Get.toNamed(RouteHelper.signIn);
+        return;
+      } else {
+        if (user.id == null) {
+          await Get.find<UserController>().loadUserFromPrefs();
+        }
+        _loadTabData(index, user);
       }
-    } catch (e) {
-      print('Tab change error: $e');
     }
   }
 
-  final theme = Theme.of(Get.context!);
+  void _loadTabData(int index, user) {
+    switch (index) {
+      case 1:
+        Get.find<ProductController>().getProductIds().then((_) {
+          Get.find<ProductController>().isSelectAll.value = true;
+          Get.find<ProductController>().updateTotalMoney();
+        }).catchError((e) {
+          print('Cart load error: $e');
+        });
+        break;
+      case 2:
+        if (user.id != null) {
+          Get.find<WishlistController>()
+              .getWishlistByUserId(user)
+              .catchError((e) {
+            print('Wishlist load error: $e');
+          });
+        }
+        break;
+      case 3:
+        if (user.id != null) {
+          Get.find<OrderController>()
+              .getListOrderByUserId(user.id!)
+              .catchError((e) {
+            print('Order load error: $e');
+          });
+        }
+        break;
+    }
+  }
 
   List<Widget> _buildScreens() {
     return const [
       HomeScreen(),
-      // ExploreScreen(),
       CartScreen(),
       LikeScreen(),
       ProfileScreen(),
     ];
   }
 
-  List<PersistentBottomNavBarItem> _navBarsItems() {
+  List<PersistentBottomNavBarItem> _navBarsItems(ThemeData theme) {
     return [
       PersistentBottomNavBarItem(
         icon: Icon(
@@ -72,12 +97,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         title: "Home",
       ),
-      // PersistentBottomNavBarItem(
-      //   icon: const Icon(Icons.explore_outlined),
-      //   title: "Explore",
-      //   activeColorPrimary: ColorResources.primaryColor,
-      //   inactiveColorPrimary: Colors.black54,
-      // ),
       PersistentBottomNavBarItem(
         icon: Icon(
           Icons.shopping_cart_outlined,
@@ -126,7 +145,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           context,
           controller: _controller,
           screens: _buildScreens(),
-          items: _navBarsItems(),
+          items: _navBarsItems(theme),
           confineToSafeArea: true,
           onItemSelected: _handleTabChange,
           backgroundColor: theme.colorScheme.surface,

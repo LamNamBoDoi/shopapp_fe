@@ -5,11 +5,14 @@ class AppConstants {
   static const String APP_NAME = 'Base';
   static const String APP_VERSION = "1.0.0";
 
-  static const String BASE_URL = 'http://192.168.1.160:8080/api/v1';
+  static const String BASE_URL = 'http://10.204.228.201:8080/api/v1';
+  static const String NGROK = 'https://ac3b5ba5ddf8.ngrok-free.app';
+  static const String BASE_WEBSOCKET_URL = 'ws://10.204.228.201:8080/ws';
   static const String LOGIN = '/users/login';
   static const String REGISTER = '/users/register';
   static const String GET_CATEGORY = '/categories';
   static const String GET_IMAGES = '/images';
+  static const String GET_NOTIFICATION = '/nottifications';
   static const String GET_PRODUCT = '/products';
   static const String GET_PRODUCT_DETAILS = '/products/details';
   static const String GET_PRODUCTS_PURCHASED = '/order_details/users/';
@@ -23,10 +26,18 @@ class AppConstants {
   static const String POST_DETAIL_USER = '/users/details';
   static const String POST_WISHLIST = '/wishlists';
   static const String POST_REVIEW = '/reviews';
-
+  static const String CHAT = "/chats";
+  static const String GET_CHAT_HISTORY = "/history";
+  static const String MESSAGE = "/messages";
+  static const String PAYMENT = "/payments";
+  static const String REGISTER_DEVICE = "/notifications/register-device";
+  static const String GET_NOTIFICATION_USER = "/notifications/user";
+  static const String BASE_ADDRESS =
+      "https://production.cas.so/address-kit/2025-07-01/provinces";
   // Shared Key
   static const String THEME = 'theme';
   static const String TOKEN = 'token';
+  static const String USER_CURRENT = 'user_current';
   static const String PRODUCT_CART = 'product_cart';
   static const String LANGUAGE_CODE = 'language_code';
   static const String LOCALIZATION_KEY = 'X-localization';

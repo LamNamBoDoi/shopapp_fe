@@ -223,27 +223,27 @@ class _OrderScreenState extends State<OrderScreen> {
   // Hàm tạo Chip hiển thị trạng thái
   Widget _buildStatusChip(String? status) {
     final Map<String, Map<String, dynamic>> statusConfig = {
-      'Pending': {
+      'pending': {
         'color': Colors.orange,
         'icon': Icons.hourglass_empty,
         'text': 'Chờ xử lý',
       },
-      'Processing': {
+      'processing': {
         'color': Colors.blue,
         'icon': Icons.autorenew,
         'text': 'Đang xử lý',
       },
-      'Shipped': {
+      'shipped': {
         'color': Colors.green,
         'icon': Icons.local_shipping,
         'text': 'Đang giao',
       },
-      'Delivered': {
+      'delivered': {
         'color': Colors.purple,
         'icon': Icons.check_circle,
         'text': 'Đã giao',
       },
-      'Cancelled': {
+      'cancelled': {
         'color': Colors.red,
         'icon': Icons.cancel,
         'text': 'Đã hủy',

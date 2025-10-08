@@ -7,8 +7,8 @@ class Product {
   double? price;
   String? thumbnail;
   String? description;
-  String? createdAt;
-  String? updatedAt;
+  DateTime? createdAt;
+  DateTime? updatedAt;
   int? categoryId;
   List<Wishlist>? listWishlist;
   List<Review>? reviews;
@@ -36,8 +36,12 @@ class Product {
         price: json['price']?.toDouble(),
         thumbnail: json['thumbnail'],
         description: json['description'],
-        createdAt: json['created_at'],
-        updatedAt: json['updated_at'],
+        createdAt: json['created_at'] != null
+            ? DateTime.parse(json['created_at'])
+            : null,
+        updatedAt: json['updated_at'] != null
+            ? DateTime.parse(json['updated_at'])
+            : null,
         categoryId: json['category_id'],
         listWishlist: json['wishlists'] != null
             ? List<Wishlist>.from(json['wishlists']

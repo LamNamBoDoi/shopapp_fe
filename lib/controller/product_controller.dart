@@ -17,10 +17,15 @@ class ProductController extends GetxController implements GetxService {
   List<Product> get listProductsByCategory => _listProductsByCategory;
   List<Product> get listProductsByWord => _listProductsByWord;
   List<Product> get listProducts => _listProducts;
-  final RxList<CartItem> _listCartItem = RxList<CartItem>([]);
   final RxDouble _totalMoney = 0.0.obs;
   RxDouble get totalMoney => _totalMoney;
+
+  final RxList<CartItem> _listCartItem = RxList<CartItem>([]);
   RxList<CartItem> get listCartItem => _listCartItem;
+
+  final RxBool _isSelectAll = true.obs;
+  RxBool get isSelectAll => _isSelectAll;
+
   bool _isLoading = false;
   bool get isLoading => _isLoading;
   bool _isLoadingDetails = false;
@@ -29,6 +34,24 @@ class ProductController extends GetxController implements GetxService {
   List<Product> get listProductPurchased => _listProductPurchased;
   bool isSelectCate = false;
 
+  void toggleSelectAll(bool? value) {
+    _isSelectAll.value = value ?? true;
+    for (var item in _listCartItem) {
+      item.isSelected.value = _isSelectAll.value;
+    }
+    updateTotalMoney();
+  }
+
+  void toggleItemSelection(CartItem item, bool? value) {
+    item.isSelected.value = value ?? true;
+    if (_listCartItem.every((item) => item.isSelected.value)) {
+      _isSelectAll.value = true;
+    } else {
+      _isSelectAll.value = false;
+    }
+    updateTotalMoney();
+  }
+
   Future<void> getListProductPage(
       {int? page, int? limit, String? keyword, int? categoryId}) async {
     _isLoading = true;
@@ -36,7 +59,7 @@ class ProductController extends GetxController implements GetxService {
 
     PageableResponse<Product>? pagedResponse = await _fetchCaregories(
       page ?? 0,
-      limit ?? 10,
+      limit ?? 20,
       keyword ?? '',
       categoryId ?? 0,
     );
@@ -90,7 +113,7 @@ class ProductController extends GetxController implements GetxService {
       Response response = await repo.getDetailProduct(productId);
 
       if (response.statusCode == 200) {
-        var responseData = response.body;
+        var responseData = response.body["payload"];
         if (responseData is Map<String, dynamic>) {
           return ProductDetails.fromJson(responseData);
         } else {
@@ -119,7 +142,7 @@ class ProductController extends GetxController implements GetxService {
           "Fetching users - Page: $page, Size: $size, Status: ${response.statusCode}");
 
       if (response.statusCode == 200) {
-        var responseData = response.body;
+        var responseData = response.body["payload"];
         if (responseData is Map<String, dynamic>) {
           return PageableResponse<Product>.fromJson(
               responseData, (json) => Product.fromJson(json));
@@ -175,7 +198,7 @@ class ProductController extends GetxController implements GetxService {
     var cartItemMap = {for (var item in _listCartItem) item.id: item};
     for (var product in _listProducts) {
       var cartItem = cartItemMap[product.id];
-      if (cartItem != null) {
+      if (cartItem != null && cartItem.isSelected.value) {
         total += cartItem.quantity * (product.price ?? 0);
       }
     }

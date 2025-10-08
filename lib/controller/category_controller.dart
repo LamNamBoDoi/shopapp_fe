@@ -41,7 +41,7 @@ class CategoryController extends GetxController implements GetxService {
       var responseData = response.body;
       if (responseData is Map<String, dynamic>) {
         return PageableResponse<CategoryModel>.fromJson(
-            responseData, (json) => CategoryModel.fromJson(json));
+            responseData['payload'], (json) => CategoryModel.fromJson(json));
       } else {
         throw Exception("Unexpected response format");
       }

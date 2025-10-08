@@ -258,6 +258,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 CustomButton(
                   labelButton: "Sign up",
                   onTap: () {
+                    DateTime? dobDate;
+                    try {
+                      dobDate = DateTime.parse(dobCtrl.text);
+                    } catch (e) {
+                      dobDate = null;
+                    }
                     ctl
                         .signUp(User(
                       phoneNumber: phoneNumberCtrl.text,
@@ -265,7 +271,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       password: passwordCtrl.text,
                       retypePassword: passwordCtrl.text,
                       address: addressCtl.text,
-                      dob: dobCtrl.text,
+                      dob: dobDate,
                       faceAccId: 0,
                       ggAccId: 0,
                       roleId: 1,

@@ -52,4 +52,8 @@ class AuthRepo {
     return await apiClient.postData(
         AppConstants.REGISTER, jsonEncode(user), _header);
   }
+
+  bool isLoggedIn() {
+    return sharedPreferences.containsKey(AppConstants.TOKEN);
+  }
 }

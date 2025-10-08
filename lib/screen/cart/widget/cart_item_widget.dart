@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:shopapp_v1/controller/product_controller.dart';
 import 'package:shopapp_v1/data/model/body/product.dart';
 import 'package:shopapp_v1/utils/app_constants.dart';
@@ -23,11 +24,14 @@ class CartItemWidget extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Checkbox(
-              value: false,
-              onChanged: (value) {},
-              activeColor: Colors.orange,
-            ),
+            Obx(() {
+              return Checkbox(
+                value: controller.listCartItem[index].isSelected.value,
+                onChanged: (value) => controller.toggleItemSelection(
+                    controller.listCartItem[index], value),
+                activeColor: Colors.orange,
+              );
+            }),
             _buildThumbnail(),
             const SizedBox(width: 8),
             Expanded(

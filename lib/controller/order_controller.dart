@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:shopapp_v1/data/model/body/order.dart';
 import 'package:shopapp_v1/data/model/body/order_detail.dart';
+import 'package:shopapp_v1/data/model/body/payment.dart';
 import 'package:shopapp_v1/data/model/response/order_res.dart';
 import 'package:shopapp_v1/data/repository/order_repo.dart';
 
@@ -14,14 +15,22 @@ class OrderController extends GetxController implements GetxService {
   List<OrderResponse> get listOrders => _listOrders;
   bool get isLoading => _isLoading;
 
+  Payment? _paymentCurrent;
+  Payment? get paymentCurrent => _paymentCurrent;
+
+  Payment? _paymentResponse;
+  Payment? get paymentResponse => _paymentResponse;
+
   Future<int?> createOrder(Order order) async {
     _isLoading = true;
     update();
     try {
       Response response = await repo.createOrder(order: order);
       if (response.statusCode == 200) {
-        var responseData = response.body;
-        if (responseData is Map<String, dynamic>) {
+        var responseData = response.body["payload"];
+        if (responseData is Map<String, dynamic> &&
+            responseData['payment'] != null) {
+          _paymentCurrent = Payment.fromJson(responseData['payment']);
         } else {
           throw Exception("Unexpected response format");
         }
@@ -44,7 +53,7 @@ class OrderController extends GetxController implements GetxService {
     try {
       Response response = await repo.getListOrderByUserId(userId: userId);
       if (response.statusCode == 200) {
-        var responseData = response.body;
+        var responseData = response.body["payload"];
         if (responseData is List) {
           _listOrders =
               responseData.map((e) => OrderResponse.fromJson(e)).toList();
@@ -68,7 +77,7 @@ class OrderController extends GetxController implements GetxService {
     try {
       Response response = await repo.getListOrderById(orderId: id);
       if (response.statusCode == 200) {
-        var responseData = response.body;
+        var responseData = response.body["payload"];
         if (responseData is List) {
           return responseData.map((e) => OrderDetail.fromJson(e)).toList();
         } else {
@@ -85,5 +94,24 @@ class OrderController extends GetxController implements GetxService {
       _isLoading = false;
       update();
     }
+  }
+
+  Future<void> getPaymentStatus(int orderId) async {
+    try {
+      Response response = await repo.getPaymentStatus(orderId: orderId);
+      if (response.statusCode == 200) {
+        var responseData = response.body["payload"];
+        if (responseData is Map<String, dynamic>) {
+          _paymentResponse = Payment.fromJson(responseData);
+        } else {
+          throw Exception("Unexpected response format");
+        }
+      } else {
+        print("Lấy trạng thái thanh toán thất bại: ${response.statusCode}");
+      }
+    } catch (e) {
+      print("Lỗi khi lấy trạng thái thanh toán: $e");
+    }
+    update();
   }
 }

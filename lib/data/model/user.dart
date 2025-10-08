@@ -5,7 +5,7 @@ class User {
   String? address;
   String? password;
   String? retypePassword;
-  String? dob;
+  DateTime? dob;
   DateTime? createdAt;
   DateTime? updatedAt;
   int? faceAccId;
@@ -39,7 +39,8 @@ class User {
       'phone_number': phoneNumber,
       'address': address,
       'password': password,
-      'date_of_birth': dob,
+      'date_of_birth':
+          dob != null ? dob!.toIso8601String().split('T')[0] : null,
       'retype_password': retypePassword,
       'created_at': createdAt,
       'updated_at': updatedAt,
@@ -60,7 +61,9 @@ class User {
         address: json['address'],
         retypePassword: json['retype_password'],
         password: json['password'],
-        dob: json['date_of_birth'],
+        dob: json['date_of_birth'] != null
+            ? DateTime.parse(json['date_of_birth'])
+            : null,
         // createdAt: json['created_at'],
         // updatedAt: json['updated_at'],
         faceAccId: json['facebook_account_id'],

@@ -3,12 +3,14 @@ import 'package:badges/badges.dart' as badges;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
+import 'package:shopapp_v1/controller/auth_controller.dart';
 import 'package:shopapp_v1/controller/product_controller.dart';
 import 'package:shopapp_v1/controller/user_controller.dart';
 import 'package:shopapp_v1/controller/wishlist_controller.dart';
 import 'package:shopapp_v1/data/model/body/cart_item.dart';
 import 'package:shopapp_v1/data/model/body/wishlist.dart';
 import 'package:shopapp_v1/data/model/response/product_details.dart';
+import 'package:shopapp_v1/helper/route_helper.dart';
 import 'package:shopapp_v1/screen/product_detail_screen/widget/product_description.dart';
 import 'package:shopapp_v1/screen/product_detail_screen/widget/product_image_widget.dart';
 import 'package:shopapp_v1/screen/product_detail_screen/widget/product_info_widget.dart';
@@ -84,6 +86,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   child: InkWell(
                     onTap: () async {
+                      if (Get.find<AuthController>().isLoggedIn == false) {
+                        Get.toNamed(RouteHelper.signIn);
+                        return;
+                      }
                       await Get.find<ProductController>().getProductIds();
                       Get.find<ProductController>().updateTotalMoney();
                       Get.back();
@@ -112,6 +118,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         Icons.favorite_border,
                       ),
                 onPressed: () {
+                  if (Get.find<AuthController>().isLoggedIn == false) {
+                    Get.toNamed(RouteHelper.signIn);
+                    return;
+                  }
                   if (wishlistCtl.listWishlist
                       .any((w) => w.productId == widget.productDetails?.id)) {
                     final existingWishlist = wishlistCtl.listWishlist
@@ -274,6 +284,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           Expanded(
             child: ElevatedButton(
               onPressed: () async {
+                if (Get.find<AuthController>().isLoggedIn == false) {
+                  Get.toNamed(RouteHelper.signIn);
+                  return;
+                }
                 await runAddToCartAnimation(imageKey);
                 int index = productCtl.listCartItem.indexWhere(
                   (item) => item.id == widget.productDetails?.id,
@@ -285,6 +299,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     CartItem(
                       id: widget.productDetails?.id ?? -1,
                       quantity: 1,
+                      isSelected: true,
                     ),
                   );
                 }
@@ -310,6 +325,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           Expanded(
             child: ElevatedButton(
               onPressed: () async {
+                if (Get.find<AuthController>().isLoggedIn == false) {
+                  Get.toNamed(RouteHelper.signIn);
+                  return;
+                }
                 await Get.find<ProductController>().getProductIds();
                 Get.find<ProductController>().updateTotalMoney();
                 Get.back();

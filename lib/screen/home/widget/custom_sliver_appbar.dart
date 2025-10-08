@@ -4,7 +4,9 @@ import 'package:get/get.dart';
 import 'package:badges/badges.dart' as badges;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
+import 'package:shopapp_v1/controller/auth_controller.dart';
 import 'package:shopapp_v1/controller/product_controller.dart';
+import 'package:shopapp_v1/helper/route_helper.dart';
 import 'package:shopapp_v1/screen/cart/cart_screen.dart';
 import 'package:shopapp_v1/screen/chat/chat_screen.dart';
 import 'package:shopapp_v1/screen/search/search_screen.dart';
@@ -67,7 +69,13 @@ class CustomSliverAppBar extends StatelessWidget {
                 ),
                 badgeStyle: const badges.BadgeStyle(badgeColor: Colors.red),
                 child: InkWell(
-                  onTap: () => Get.find<PersistentTabController>().jumpToTab(1),
+                  onTap: () {
+                    if (Get.find<AuthController>().isLoggedIn) {
+                      Get.find<PersistentTabController>().jumpToTab(1);
+                    } else {
+                      Get.toNamed(RouteHelper.signIn);
+                    }
+                  },
                   child: Container(
                     margin: const EdgeInsets.only(top: 3),
                     height: 50,
@@ -79,7 +87,13 @@ class CustomSliverAppBar extends StatelessWidget {
                 ),
               )),
           InkWell(
-            onTap: () => Get.to(() => ChatScreen()),
+            onTap: () {
+              if (Get.find<AuthController>().isLoggedIn) {
+                Get.to(() => ChatScreen());
+              } else {
+                Get.toNamed(RouteHelper.signIn);
+              }
+            },
             child: Container(
               margin: const EdgeInsets.only(top: 3, right: 5, left: 5),
               height: 50,
