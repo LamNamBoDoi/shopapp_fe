@@ -5,6 +5,7 @@ import 'package:shopapp_v1/controller/auth_controller.dart';
 import 'package:shopapp_v1/controller/user_controller.dart';
 import 'package:shopapp_v1/helper/route_helper.dart';
 import 'package:shopapp_v1/screen/info/info_screen.dart';
+import 'package:shopapp_v1/screen/notification/notification_screen.dart';
 import 'package:shopapp_v1/screen/order/order_screen.dart';
 import 'package:shopapp_v1/screen/review/review_screen.dart';
 import 'package:shopapp_v1/screen/setting/setting_screen.dart';
@@ -36,7 +37,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       'title': 'review',
       'function': () => Get.to(() => ReviewScreen())
     },
-    {'icon': Icons.help_outline, 'title': 'help', 'function': () {}},
+    {
+      'icon': Icons.notifications_outlined,
+      'title': 'notification',
+      'function': () => Get.to(() => NotificationScreen())
+    },
     {
       'icon': Icons.settings,
       'title': 'settings',

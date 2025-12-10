@@ -81,7 +81,10 @@ Future<Map<String, Map<String, String>>> init() async {
   Get.put(PersistentTabController(initialIndex: 0), permanent: true);
   Get.lazyPut(() => ChatController(repo: Get.find()), fenix: true);
   Get.lazyPut(() => WebsocketController(repo: Get.find()), fenix: true);
-  Get.lazyPut(() => NotificationController(repo: Get.find()), fenix: true);
+  Get.lazyPut(
+      () => NotificationController(
+          repo: Get.find(), sharedPreferences: Get.find()),
+      fenix: true);
   Get.lazyPut(() => AddressController());
   // Load languages
   Map<String, Map<String, String>> languages = {};

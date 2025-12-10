@@ -1,12 +1,12 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 import 'package:shopapp_v1/controller/auth_controller.dart';
+import 'package:shopapp_v1/controller/notification_controller.dart';
 import 'package:shopapp_v1/controller/user_controller.dart';
 import 'package:shopapp_v1/screen/dashboard/dashboard_screen.dart';
-import 'package:shopapp_v1/screen/home/home_screen.dart';
-import 'package:shopapp_v1/screen/splash/splash_screen.dart';
 import 'package:shopapp_v1/screen/sign_up/sign_up_screen.dart';
 import 'package:shopapp_v1/utils/color_resource.dart';
 import 'package:shopapp_v1/view/custom_button.dart';
@@ -25,7 +25,7 @@ class _SignInScreenState extends State<SignInScreen> {
   TextEditingController phoneNumberCtrl = TextEditingController();
   TextEditingController passwordCtrl = TextEditingController();
   Rx<bool> obsureText = true.obs;
-
+  final userCtrl = Get.find<UserController>();
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -117,8 +117,14 @@ class _SignInScreenState extends State<SignInScreen> {
                             .login(phoneNumberCtrl.text, passwordCtrl.text)
                             .then((value) async {
                           if (value == 200) {
-                            await Get.find<UserController>().getCurrentUser();
+                            await userCtrl.getCurrentUser();
+                            String? token =
+                                await FirebaseMessaging.instance.getToken();
                             Get.find<PersistentTabController>().jumpToTab(0);
+                            Get.find<NotificationController>().registerDevice(
+                                userCtrl.userCurrent.id ?? -1,
+                                token ?? '',
+                                "MOBILE");
                             Get.offAll(DashboardScreen());
                           } else {
                             showCustomFlash(

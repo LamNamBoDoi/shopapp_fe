@@ -5,9 +5,9 @@ class AppConstants {
   static const String APP_NAME = 'Base';
   static const String APP_VERSION = "1.0.0";
 
-  static const String BASE_URL = 'http://10.204.228.201:8080/api/v1';
-  static const String NGROK = 'https://ac3b5ba5ddf8.ngrok-free.app';
-  static const String BASE_WEBSOCKET_URL = 'ws://10.204.228.201:8080/ws';
+  static const String BASE_URL = 'http://192.168.1.160:8080/api/v1';
+  static const String NGROK = 'https://c3391336eaf6.ngrok-free.app';
+  static const String BASE_WEBSOCKET_URL = 'ws://192.168.1.160:8080/ws';
   static const String LOGIN = '/users/login';
   static const String REGISTER = '/users/register';
   static const String GET_CATEGORY = '/categories';

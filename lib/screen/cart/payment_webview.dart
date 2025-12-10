@@ -17,15 +17,13 @@ class _PaymentWebViewState extends State<PaymentWebView> {
   double _progress = 0;
 
   void _handleSuccessUrl(Uri uri) {
-    // Thử trích nhiều tên param khác nhau (ZaloPay có thể khác nhau giữa sandbox / docs)
     final appTransId = uri.queryParameters['apptransid'] ??
         uri.queryParameters['app_trans_id'] ??
         uri.queryParameters['appTransId'];
-    final status = uri.queryParameters['status']; // thường là '1' = success
+    final status = uri.queryParameters['status'];
 
-    // Trả về caller kèm thông tin; caller sẽ gọi backend để xác thực
     Get.back(result: {
-      'result': 'checking', // không tin trực tiếp 'success'
+      'result': 'checking',
       'appTransId': appTransId,
       'status': status,
       'rawUrl': uri.toString(),
@@ -36,7 +34,6 @@ class _PaymentWebViewState extends State<PaymentWebView> {
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        // Nếu muốn, show confirm dialog để tránh user bấm back nhầm
         final leave = await showDialog<bool>(
           context: context,
           builder: (_) => AlertDialog(
@@ -71,6 +68,7 @@ class _PaymentWebViewState extends State<PaymentWebView> {
                 : SizedBox.shrink(),
             Expanded(
               child: InAppWebView(
+                // url bắt đầu load
                 initialUrlRequest: URLRequest(url: WebUri(widget.url)),
                 initialSettings: InAppWebViewSettings(
                   javaScriptEnabled: true,

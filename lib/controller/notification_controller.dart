@@ -1,16 +1,18 @@
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopapp_v1/data/model/body/notification_model.dart';
 import 'package:shopapp_v1/data/model/pageable_response.dart';
 import 'package:shopapp_v1/data/repository/notification_repo.dart';
 
 class NotificationController extends GetxController implements GetxService {
   final NotificationRepo repo;
+  final SharedPreferences sharedPreferences;
   final List<NotificationModel> _notificationList = [];
   List<NotificationModel> get notificationList => _notificationList;
 
   var unreadCount = 0.obs;
 
-  NotificationController({required this.repo});
+  NotificationController({required this.repo, required this.sharedPreferences});
 
   Future<void> getNotificationList(int userId,
       {int page = 0, int size = 20, bool append = false}) async {
@@ -53,6 +55,23 @@ class NotificationController extends GetxController implements GetxService {
       update();
     } else {
       print("Failed to mark notification as read: ${response.statusText}");
+    }
+  }
+
+  Future<void> registerDevice(
+      int userId, String deviceToken, String deviceType) async {
+    Response response = await repo.registerDevice(
+        userId: userId, deviceToken: deviceToken, deviceType: deviceType);
+    if (response.statusCode == 200) {
+      // Lưu trạng thái đã đăng ký vào SharedPreferences
+      await sharedPreferences.setBool('device_registered', true);
+      print("Device registered successfully");
+      // Hiển thị thông báo cho user nếu cần
+      // Get.snackbar('Thông báo', 'Thiết bị đã đăng ký nhận thông báo');
+    } else {
+      print("Failed to register device: ${response.statusText}");
+      // Có thể thử lại hoặc báo lỗi cho user
+      // Get.snackbar('Lỗi', 'Đăng ký thiết bị thất bại, thử lại sau');
     }
   }
 }

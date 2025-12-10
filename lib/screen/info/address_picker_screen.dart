@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:shopapp_v1/controller/address_controller.dart';
 import 'package:shopapp_v1/data/model/body/address.dart';
 
@@ -20,6 +19,7 @@ class AddressPickerScreen extends StatelessWidget {
     final houseCtl =
         TextEditingController(text: initialAddress?.houseNumber ?? '');
     houseCtl.addListener(() {
+      // cập nhật map
       controller.debounceMapUpdate(houseCtl.text);
     });
 

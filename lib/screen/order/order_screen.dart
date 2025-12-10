@@ -184,6 +184,7 @@ class _OrderScreenState extends State<OrderScreen> {
                               .then((value) {
                             if (value != null) {
                               Get.to(() => OrderDetailScreen(
+                                    orderId: order.id ?? 1,
                                     listOrderDetail: value,
                                   ));
                             }

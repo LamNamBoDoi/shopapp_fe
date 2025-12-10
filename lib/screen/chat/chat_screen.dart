@@ -38,7 +38,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
 
   Future<void> _initChatRoomAndConnect() async {
     try {
-      // Lấy hoặc tạo room từ ChatController (API)
+      // Lấy hoặc tạo room từ ChatController
       final room = await chatController.createOrGetRoom(
         ChatRoom(
           customerId: currentUserId,
@@ -152,13 +152,9 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     );
   }
 
-  void _selectImage() {
-    // TODO: Implement image selection logic
-  }
+  void _selectImage() {}
 
-  void _selectVideo() {
-    // TODO: Implement video selection logic
-  }
+  void _selectVideo() {}
 
   @override
   Widget build(BuildContext context) {
@@ -222,7 +218,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       ),
       child: Row(
         children: [
-          // Attach button
           Container(
             width: 40,
             height: 40,
@@ -240,7 +235,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
             ),
           ),
           const SizedBox(width: 12),
-          // Text input
           Expanded(
             child: Container(
               decoration: BoxDecoration(

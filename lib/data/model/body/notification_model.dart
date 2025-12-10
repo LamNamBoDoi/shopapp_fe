@@ -38,6 +38,35 @@ class NotificationModel {
   }
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
+    DateTime parsedDate;
+
+    // Handle different date formats from API
+    try {
+      if (json['createdAt'] is List) {
+        final dateArray = json['createdAt'] as List;
+        if (dateArray.length >= 6) {
+          parsedDate = DateTime(
+            (dateArray[0] as num).toInt(),
+            (dateArray[1] as num).toInt(),
+            (dateArray[2] as num).toInt(),
+            (dateArray[3] as num).toInt(),
+            (dateArray[4] as num).toInt(),
+            dateArray.length > 5 ? (dateArray[5] as num).toInt() : 0,
+          );
+        } else {
+          parsedDate = DateTime.now();
+        }
+      } else if (json['createdAt'] is String) {
+        // String format: "2025-10-08T08:56:13"
+        parsedDate = DateTime.parse(json['createdAt'] as String);
+      } else {
+        parsedDate = DateTime.now();
+      }
+    } catch (e) {
+      print('Error parsing createdAt: $e');
+      parsedDate = DateTime.now();
+    }
+
     return NotificationModel(
       id: json['id'] as int,
       title: json['title'] ?? '',
@@ -46,7 +75,7 @@ class NotificationModel {
       data:
           json['data'] != null ? Map<String, dynamic>.from(json['data']) : null,
       isRead: json['isRead'] ?? false,
-      createdAt: DateTime.parse(json['createdAt']),
+      createdAt: parsedDate,
     );
   }
 

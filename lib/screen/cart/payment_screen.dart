@@ -56,14 +56,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
     if (user.address != null && user.address!.isNotEmpty) {
       final parts = user.address!.split(',').map((e) => e.trim()).toList();
 
-      if (parts.isNotEmpty) streetCtl.text = parts[0]; // Số nhà, đường
-      if (parts.length > 1) wardCtl.text = parts[1]; // Phường/Xã
-      if (parts.length > 2) cityCtl.text = parts[2]; // Thành phố/Tỉnh
+      if (parts.isNotEmpty) streetCtl.text = parts[0];
+      if (parts.length > 1) wardCtl.text = parts[1];
+      if (parts.length > 2) cityCtl.text = parts[2];
     }
     // emailCtl.text = user.email ?? ""; // Thêm email từ user nếu có
   }
 
-  // Hàm tính phí ship dựa trên method
   void _updateShipFee(String? method) {
     if (method == "Thường (Normal)") {
       shipFee.value = 20000.0;
@@ -138,7 +137,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       hint: "Nguyễn Văn A",
                       validator: (value) => value?.isEmpty ?? true
                           ? 'Vui lòng nhập họ tên'
-                          : null, // Thêm validator
+                          : null,
                     ),
                     const SizedBox(height: 12),
                     TextFieldUI(
@@ -146,10 +145,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       icon: const Icon(Icons.phone_android_outlined),
                       title: "Số điện thoại *",
                       hint: "0123456789",
-                      validator: (value) =>
-                          value?.isEmpty ?? true || value!.length < 10
-                              ? 'Số điện thoại không hợp lệ'
-                              : null,
+                      validator: (value) => value?.isEmpty ?? true
+                          ? 'Số điện thoại không hợp lệ'
+                          : null,
                     ),
                   ],
                 ),
@@ -211,7 +209,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 ),
               ),
 
-              // Section: Ghi chú (optional, compact)
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 padding: const EdgeInsets.all(16),
@@ -245,7 +242,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 ),
               ),
 
-              // Section: Vận chuyển & Thanh toán (như ShopBe: Radio-like dropdown)
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 padding: const EdgeInsets.all(16),
@@ -268,7 +264,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                           selectedValue: selectedShipMethod.value,
                           onChanged: (value) {
                             selectedShipMethod.value = value ?? "";
-                            _updateShipFee(value); // Update phí ship
+                            _updateShipFee(value);
                           },
                         )),
                     const SizedBox(height: 12),
@@ -426,7 +422,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
                               ),
                             ),
                           const Divider(height: 1),
-                          // Summary rows
                           _buildSummaryRow(
                               "Tạm tính",
                               Get.find<ProductController>().totalMoney.value,
@@ -531,6 +526,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     );
   }
 
+  // hiển thị label -> giá triền
   Widget _buildSummaryRow(String label, double amount, bool isBold) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
