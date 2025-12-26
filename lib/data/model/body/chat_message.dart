@@ -10,10 +10,6 @@ class ChatMessage {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final String? videoThumbnail;
-  final bool? isE2ee;
-  final String? encryptedMessage;
-  final List<String>? searchTokens;
-  final String? encryptedPreview;
 
   ChatMessage({
     this.id,
@@ -27,10 +23,6 @@ class ChatMessage {
     this.createdAt,
     this.updatedAt,
     this.videoThumbnail,
-    this.isE2ee,
-    this.encryptedMessage,
-    this.searchTokens,
-    this.encryptedPreview,
   });
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
@@ -56,16 +48,6 @@ class ChatMessage {
               ? DateTime.tryParse(json['updated_at'].toString())
               : null),
       videoThumbnail: json['videoThumbnail'] ?? json['video_thumbnail'],
-      isE2ee: json['isE2ee'] == true ||
-          json['is_e2ee'] == true ||
-          json['is_e2ee'] == 1,
-      encryptedMessage: json['encryptedMessage'] ?? json['encrypted_message'],
-      searchTokens: json['searchTokens'] != null
-          ? List<String>.from(json['searchTokens'])
-          : (json['search_tokens'] != null
-              ? List<String>.from(json['search_tokens'])
-              : null),
-      encryptedPreview: json['encryptedPreview'] ?? json['encrypted_preview'],
     );
   }
 
@@ -82,10 +64,6 @@ class ChatMessage {
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
       'video_thumbnail': videoThumbnail,
-      'is_e2ee': isE2ee,
-      'encrypted_message': encryptedMessage,
-      'search_tokens': searchTokens,
-      'encrypted_preview': encryptedPreview,
     };
   }
 
@@ -101,10 +79,6 @@ class ChatMessage {
     DateTime? createdAt,
     DateTime? updatedAt,
     String? videoThumbnail,
-    bool? isE2ee,
-    String? encryptedMessage,
-    List<String>? searchTokens,
-    String? encryptedPreview,
   }) {
     return ChatMessage(
       id: id ?? this.id,
@@ -118,10 +92,6 @@ class ChatMessage {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       videoThumbnail: videoThumbnail ?? this.videoThumbnail,
-      isE2ee: isE2ee ?? this.isE2ee,
-      encryptedMessage: encryptedMessage ?? this.encryptedMessage,
-      searchTokens: searchTokens ?? this.searchTokens,
-      encryptedPreview: encryptedPreview ?? this.encryptedPreview,
     );
   }
 }

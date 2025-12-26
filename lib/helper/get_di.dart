@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,10 +28,6 @@ import 'package:shopapp_v1/data/repository/review_repo.dart';
 import 'package:shopapp_v1/data/repository/user_repo.dart';
 import 'package:shopapp_v1/data/repository/websocket_repo.dart';
 import 'package:shopapp_v1/data/repository/wishlist_repo.dart';
-import 'package:shopapp_v1/data/service/chat_cleanup_service.dart';
-import 'package:shopapp_v1/data/service/chat_database_service.dart';
-import 'package:shopapp_v1/data/service/e2ee_api_service.dart';
-import 'package:shopapp_v1/data/service/e2ee_crypto_service.dart';
 import 'package:shopapp_v1/utils/app_constants.dart';
 
 Future<Map<String, Map<String, String>>> init() async {
@@ -40,22 +35,6 @@ Future<Map<String, Map<String, String>>> init() async {
   final sharedPreferences = await SharedPreferences.getInstance();
   Get.lazyPut(() => sharedPreferences, fenix: true);
 
-  final secureStorage = const FlutterSecureStorage();
-  Get.lazyPut<FlutterSecureStorage>(() => secureStorage, fenix: true);
-
-  final dbService = ChatDatabaseService();
-  await dbService.database;
-  Get.lazyPut<ChatDatabaseService>(
-    () => ChatDatabaseService(),
-    fenix: true,
-  );
-
-  Get.lazyPut<ChatCleanupService>(() => ChatCleanupService(), fenix: true);
-  Get.lazyPut<E2EECryptoService>(
-      () => E2EECryptoService(secureStorage: Get.find()),
-      fenix: true);
-  Get.lazyPut<E2eeApiService>(() => E2eeApiService(apiClient: Get.find()),
-      fenix: true);
   // API Client
   Get.lazyPut(
       () => ApiClient(

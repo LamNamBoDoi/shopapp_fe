@@ -9,7 +9,6 @@ import 'package:shopapp_v1/screen/notification/notification_screen.dart';
 import 'package:shopapp_v1/screen/order/order_screen.dart';
 import 'package:shopapp_v1/screen/review/review_screen.dart';
 import 'package:shopapp_v1/screen/setting/setting_screen.dart';
-import 'package:shopapp_v1/screen/password/change_password_screen.dart';
 import 'package:shopapp_v1/utils/app_constants.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -42,12 +41,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       'icon': Icons.notifications_outlined,
       'title': 'notification',
       'function': () => Get.to(() => NotificationScreen())
-    },
-    {
-      'icon': Icons.lock_outline,
-      'title': 'change_password',
-      'subtitle': 'Secure with E2EE',
-      'function': () => Get.to(() => const ChangePasswordScreen())
     },
     {
       'icon': Icons.settings,

@@ -4,28 +4,19 @@ import 'package:get/get.dart';
 import 'package:shopapp_v1/data/model/body/chat_message.dart';
 import 'package:shopapp_v1/data/model/body/chat_room.dart';
 import 'package:shopapp_v1/data/repository/chat_repo.dart';
-import 'package:shopapp_v1/data/service/e2ee_api_service.dart';
-import 'package:shopapp_v1/data/service/e2ee_crypto_service.dart';
 
 class ChatController extends GetxController implements GetxService {
   final ChatRepo repo;
   ChatController({required this.repo});
 
-  static const int MAX_MESSAGES_IN_MEMORY = 200; // Tăng từ 100 lên 200
+  static const int MAX_MESSAGES_IN_MEMORY = 200;
   static const int MESSAGES_PER_PAGE = 30;
-  static const int MESSAGES_TO_REMOVE =
-      50; // Xóa 50 messages cũ nhất khi vượt limit
+  static const int MESSAGES_TO_REMOVE = 50;
 
   final List<ChatMessage> _messages = <ChatMessage>[];
   List<ChatMessage> get messages => _messages;
 
   final Rx<ChatRoom?> currentRoom = Rx<ChatRoom?>(null);
-
-  final E2EECryptoService e2eeService = Get.find<E2EECryptoService>();
-  final E2eeApiService e2eeApiService = Get.find<E2eeApiService>();
-  String? _adminPublicKey;
-  String? get adminPublicKey => _adminPublicKey;
-  final RxBool isE2eeEnabled = false.obs;
 
   int _currentPage = 0;
   bool _hasMoreMessages = true;
@@ -112,45 +103,6 @@ class ChatController extends GetxController implements GetxService {
       }
     } catch (e) {
       print("Error marking message as read: $e");
-    }
-  }
-
-  Future<void> fetchAdminPublicKey(int adminId) async {
-    try {
-      final publicKey = await e2eeApiService.getAdminPublicKey(adminId);
-
-      if (publicKey != null) {
-        _adminPublicKey = publicKey;
-        isE2eeEnabled.value = true;
-        print('✅ Admin E2EE enabled');
-      } else {
-        isE2eeEnabled.value = false;
-        print('⚠️ Admin E2EE not enabled');
-      }
-    } catch (e) {
-      print('❌ Error fetching admin public key: $e');
-      isE2eeEnabled.value = false;
-    }
-  }
-
-  Future<String> decryptMessage(ChatMessage message) async {
-    try {
-      if (message.encryptedMessage == null) {
-        throw Exception('No encrypted message');
-      }
-
-      if (_adminPublicKey == null) {
-        throw Exception('Admin public key not available');
-      }
-
-      return await e2eeApiService.decryptMessage(
-        encryptedMessage: message.encryptedMessage!,
-        senderPublicKey: _adminPublicKey!,
-        roomId: message.chatRoomId,
-      );
-    } catch (e) {
-      print('❌ Decryption failed: $e');
-      return '🔒 [Failed to decrypt message]';
     }
   }
 

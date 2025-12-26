@@ -2,14 +2,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shopapp_v1/data/service/e2ee_api_service.dart';
 import 'package:video_player/video_player.dart';
 import 'package:shopapp_v1/controller/chat_controller.dart';
 import 'package:shopapp_v1/controller/user_controller.dart';
 import 'package:shopapp_v1/data/model/body/chat_message.dart';
 import 'package:shopapp_v1/data/model/body/chat_room.dart';
 import 'package:shopapp_v1/data/repository/websocket_repo.dart';
-import 'package:shopapp_v1/data/service/chat_database_service.dart';
 import 'package:shopapp_v1/screen/chat/widget/message_bubble_widget.dart';
 import 'package:shopapp_v1/screen/chat/widget/state_admin_widget.dart';
 import 'package:shopapp_v1/view/custom_appbar.dart';
@@ -32,8 +30,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
   int? chatRoomId;
   late final ChatController chatController;
   late final WebsocketRepo websocketRepo;
-  late final ChatDatabaseService dbService;
-  late final E2eeApiService e2eeApiService;
 
   List<File> selectedImages = [];
   File? selectedVideo;
@@ -48,8 +44,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     super.initState();
     chatController = Get.find<ChatController>();
     websocketRepo = Get.find<WebsocketRepo>();
-    dbService = Get.find<ChatDatabaseService>();
-    e2eeApiService = Get.find<E2eeApiService>();
     _initChatRoomAndConnect();
     _setupScrollListener();
   }
@@ -67,36 +61,20 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       chatRoomId = room?.id;
 
       if (chatRoomId != null) {
-        // 🔐 Fetch admin's public key for E2EE
-        await chatController.fetchAdminPublicKey(adminId);
-        // 1. Load từ database trước (instant UX)
-        await _loadFromDatabase();
-
-        // 2. Setup WebSocket
+        // Setup WebSocket
         websocketRepo.onConnected = () {
           websocketRepo.subscribeToRoom(chatRoomId!);
           websocketRepo.joinRoom(chatRoomId!, currentUserId);
         };
 
-        websocketRepo.onMessageReceived = (ChatMessage message) async {
-          try {
-            if (message.isE2ee == true) {
-              await _handleE2EEMessage(message);
-            } else {
-              _handlePlaintextMessage(message);
-            }
-          } catch (e, stackTrace) {
-            print('❌ Error adding message: $e');
-            print('Stack trace: $stackTrace');
-          }
-
+        websocketRepo.onMessageReceived = (ChatMessage message) {
+          chatController.addMessage(message);
           _scrollToBottom();
-          print('📜 [WEBSOCKET] Scrolled to bottom');
         };
 
         websocketRepo.connect();
 
-        // 3. Fetch từ server (background sync)
+        // Fetch từ server
         await _loadFromServer();
 
         setState(() {
@@ -110,105 +88,13 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     }
   }
 
-  /// Handle encrypted message
-  Future<void> _handleE2EEMessage(ChatMessage message) async {
-    try {
-      print('📩 [E2EE] Encrypted message received');
-
-      // Decrypt message
-      final decryptedText = await chatController.decryptMessage(message);
-
-      // Create decrypted message for display
-      final decryptedMessage = message.copyWith(
-        message: decryptedText,
-      );
-
-      chatController.addMessage(decryptedMessage);
-      await dbService.insertMessage(decryptedMessage);
-
-      print('✅ [E2EE] Message decrypted: $decryptedText');
-    } catch (e) {
-      print('❌ [E2EE] Failed to decrypt: $e');
-
-      // Show error message
-      final errorMessage = message.copyWith(
-        message: '🔒 [Encrypted message - failed to decrypt]',
-      );
-      chatController.addMessage(errorMessage);
-    }
-  }
-
-  /// Handle plaintext message
-  void _handlePlaintextMessage(ChatMessage message) {
-    print('📩 [PLAINTEXT] Message: ${message.message}');
-
-    chatController.addMessage(message);
-    dbService.insertMessage(message);
-  }
-
-  Future<void> _loadFromDatabase() async {
-    if (chatRoomId == null) return;
-
-    // Chỉ load từ database khi chưa có messages (lần đầu mở chat)
-    if (chatController.messages.isNotEmpty) {
-      print('Messages already loaded, skipping database load');
-      return;
-    }
-
-    final cachedMessages = await dbService.getMessages(
-      roomId: chatRoomId!,
-      limit: 30,
-    );
-
-    if (cachedMessages.isNotEmpty) {
-      print('Loaded ${cachedMessages.length} messages from cache');
-      chatController.messages.addAll(cachedMessages);
-      chatController.update();
-    }
-  }
-
   Future<void> _loadFromServer() async {
     if (chatRoomId == null) return;
 
     try {
-      // Lưu messages hiện tại
-      final currentMessages = List<ChatMessage>.from(chatController.messages);
-
       await chatController.getChatHistory(chatRoomId!);
-
-      // Merge: Giữ messages cũ, chỉ thêm messages mới
-      final newMessages = chatController.messages;
-      final mergedMessages = <ChatMessage>[];
-      final seenIds = <int?>{};
-
-      // Thêm messages hiện tại trước
-      for (var msg in currentMessages) {
-        if (msg.id != null && !seenIds.contains(msg.id)) {
-          mergedMessages.add(msg);
-          seenIds.add(msg.id);
-        }
-      }
-
-      // Thêm messages mới từ server
-      for (var msg in newMessages) {
-        if (msg.id != null && !seenIds.contains(msg.id)) {
-          mergedMessages.add(msg);
-          seenIds.add(msg.id);
-        }
-      }
-
-      // Cập nhật lại messages
-      chatController.messages.clear();
-      chatController.messages.addAll(mergedMessages);
-      chatController.update();
-
-      // Save to database for offline access
-      await dbService.insertMessages(mergedMessages);
-
-      print('Synced ${mergedMessages.length} messages (merged)');
     } catch (e) {
       print('Error loading from server: $e');
-      // App vẫn hoạt động với cached data
     }
   }
 
@@ -250,43 +136,19 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     FocusScope.of(context).unfocus();
 
     try {
-      // 🔐 Check if E2EE enabled and message is TEXT
-      if (chatController.isE2eeEnabled.value && messageType == 'TEXT') {
-        // Send encrypted message
-        print('🔐 Sending encrypted message...');
+      print('📤 Sending message: $text ($messageType)');
 
-        if (chatController.adminPublicKey == null) {
-          _showSnackbar('E2EE not ready');
-          return;
-        }
+      final newMessage = ChatMessage(
+        chatRoomId: chatRoomId!,
+        senderId: currentUserId,
+        receiverId: adminId,
+        senderType: "CUSTOMER",
+        message: text,
+        messageType: messageType,
+        isRead: false,
+      );
 
-        await e2eeApiService.sendEncryptedMessageViaWebSocket(
-          roomId: chatRoomId!,
-          receiverId: adminId,
-          plainMessage: text,
-          recipientPublicKey: chatController.adminPublicKey!,
-          websocketRepo: websocketRepo,
-          messageType: messageType,
-        );
-
-        print('✅ Encrypted message sent');
-      } else {
-        // Send plaintext message (fallback or for media)
-        print('📤 Sending plaintext message...');
-
-        final newMessage = ChatMessage(
-          chatRoomId: chatRoomId!,
-          senderId: currentUserId,
-          receiverId: adminId,
-          senderType: "CUSTOMER",
-          message: text,
-          messageType: messageType,
-          isRead: false,
-          isE2ee: false,
-        );
-
-        websocketRepo.sendMessage(chatRoomId!, newMessage);
-      }
+      websocketRepo.sendMessage(chatRoomId!, newMessage);
 
       _scrollToBottom();
       setState(() {});

@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopapp_v1/data/model/user.dart';
 import 'package:shopapp_v1/data/repository/user_repo.dart';
-import 'package:shopapp_v1/data/service/e2ee_api_service.dart';
 
 class UserController extends GetxController implements GetxService {
   final UserRepo repo;
@@ -68,40 +67,5 @@ class UserController extends GetxController implements GetxService {
     update();
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
-  }
-
-  /// Change password với E2EE key re-encryption
-  /// Uses 2-step process: prepare → complete
-  Future<int> changePassword({
-    required String oldPassword,
-    required String newPassword,
-  }) async {
-    _isLoading = true;
-    update();
-
-    try {
-      // Get E2EE service
-      final e2eeApiService = Get.find<E2eeApiService>();
-
-      // Change password (backend will provide conversation IDs in prepare step)
-      final success = await e2eeApiService.changePassword(
-        oldPassword: oldPassword,
-        newPassword: newPassword,
-      );
-
-      if (success) {
-        print('✅ Password changed successfully with E2EE re-encryption');
-        return 200;
-      } else {
-        print('❌ Failed to change password');
-        return 400;
-      }
-    } catch (e) {
-      print('❌ Error changing password: $e');
-      return 500;
-    } finally {
-      _isLoading = false;
-      update();
-    }
   }
 }
