@@ -45,6 +45,7 @@ class _ReviewProductScreenState extends State<ReviewProductScreen> {
             children: [
               Container(
                 margin: EdgeInsets.only(bottom: 55),
+                padding: EdgeInsets.all(5),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(6),
@@ -70,11 +71,15 @@ class _ReviewProductScreenState extends State<ReviewProductScreen> {
                         SizedBox(
                           width: 10,
                         ),
-                        Text(
-                          widget.product.name ?? 'Không rõ',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                        Flexible(
+                          child: Text(
+                            widget.product.name ?? 'Không rõ',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
                           ),
                         ),
                       ],

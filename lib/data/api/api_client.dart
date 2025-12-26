@@ -12,7 +12,7 @@ import '../../utils/app_constants.dart';
 import 'package:http_parser/http_parser.dart';
 
 class ApiClient extends GetxService {
-  final String appBaseUrl; // địa chỉ cơ sở
+  final String appBaseUrl;
   final SharedPreferences sharedPreferences;
   static final String noInternetMessage = 'connection_to_api_server_failed'.tr;
   final int timeoutInSeconds = 90;
@@ -129,7 +129,7 @@ class ApiClient extends GetxService {
       }
       if (file != null) {
         request.files.add(await http.MultipartFile.fromPath(
-          'thumbnail',
+          'file',
           file.path,
           contentType: MediaType('image', 'jpeg'), // hoặc 'png'
           filename: file.path.split('/').last,

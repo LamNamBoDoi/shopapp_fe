@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,5 +31,25 @@ class ChatRepo {
 
   Future<void> markAsRead(int messageId) async {
     await apiClient.putData("${AppConstants.CHAT}$messageId/read", {});
+  }
+
+  Future<Response> uploadImage(int roomId, File file) async {
+    return await apiClient.postMultipartData(
+      uri: '/chats/upload-image?roomId=$roomId',
+      body: {
+        'roomId': roomId.toString(),
+      },
+      file: file,
+    );
+  }
+
+  Future<Response> uploadVideo(int roomId, File file) async {
+    return await apiClient.postMultipartData(
+      uri: '/chats/upload-video?roomId=$roomId',
+      body: {
+        'roomId': roomId.toString(),
+      },
+      file: file,
+    );
   }
 }

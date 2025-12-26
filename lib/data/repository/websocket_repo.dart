@@ -119,12 +119,19 @@ class WebsocketRepo {
   }
 
   void sendMessage(int roomId, ChatMessage message) {
-    if (_stompClient != null && _isConnected) {
-      _stompClient?.send(
-        destination: '/app/chat.send/$roomId',
-        body: json.encode(message.toJson()),
-      );
+    if (_stompClient == null) {
+      print("STOMP client null");
+      return;
     }
+    if (!_isConnected) {
+      print("STOMP chưa connect");
+      return;
+    }
+
+    _stompClient!.send(
+      destination: '/app/chat.send/$roomId',
+      body: json.encode(message.toJson()),
+    );
   }
 
   void sendTyping(int roomId, int userId, bool isTyping) {

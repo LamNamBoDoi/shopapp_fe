@@ -23,6 +23,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   PersistentTabController get _controller =>
       Get.find<PersistentTabController>();
 
+  @override
+  void initState() {
+    super.initState();
+    Get.find<UserController>().loadUserFromPrefs();
+  }
+
   Future<void> _handleTabChange(int index) async {
     final user = Get.find<UserController>().userCurrent;
     final authCtl = Get.find<AuthController>();
@@ -45,6 +51,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _loadTabData(int index, user) {
     switch (index) {
+      case 0:
+        Get.find<ProductController>().getListProductPage();
+        break;
       case 1:
         Get.find<ProductController>().getProductIds().then((_) {
           Get.find<ProductController>().isSelectAll.value = true;

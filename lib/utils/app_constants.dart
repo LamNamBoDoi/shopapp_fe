@@ -5,9 +5,10 @@ class AppConstants {
   static const String APP_NAME = 'Base';
   static const String APP_VERSION = "1.0.0";
 
-  static const String BASE_URL = 'http://192.168.1.160:8080/api/v1';
-  static const String NGROK = 'https://c3391336eaf6.ngrok-free.app';
-  static const String BASE_WEBSOCKET_URL = 'ws://192.168.1.160:8080/ws';
+  static const String BASE_URL =
+      'https://headline-economy-indicators-xhtml.trycloudflare.com/api/v1';
+  static const String BASE_WEBSOCKET_URL =
+      'ws://headline-economy-indicators-xhtml.trycloudflare.com/ws';
   static const String LOGIN = '/users/login';
   static const String REGISTER = '/users/register';
   static const String GET_CATEGORY = '/categories';
@@ -34,6 +35,13 @@ class AppConstants {
   static const String GET_NOTIFICATION_USER = "/notifications/user";
   static const String BASE_ADDRESS =
       "https://production.cas.so/address-kit/2025-07-01/provinces";
+  static const String POST_PUBLIC_KEY = "/e2ee/register-key";
+  static const String GET_PUBLIC_KEY = "/e2ee/public-key";
+  static const String BACKUP_CONVERSATION_KEY = "/e2ee/backup-key";
+  static const String PREPARE_PASSWORD_CHANGE = "/password/prepare-change";
+  static const String COMPLETE_PASSWORD_CHANGE = "/password/complete-change";
+  static const String GET_CONVERSATIONS = "/chats/conversations";
+
   // Shared Key
   static const String THEME = 'theme';
   static const String TOKEN = 'token';

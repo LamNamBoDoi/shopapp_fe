@@ -34,7 +34,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       TextEditingController(); // Thêm promo code
   RxString selectedShipMethod = "Thường (Normal)".obs;
   RxString selectedPaymentMethod = "Thanh toán khi nhận hàng (COD)".obs;
-  RxDouble shipFee = 30000.0.obs; // Reactive phí ship
+  RxDouble shipFee = 10000.0.obs; // Reactive phí ship
   RxDouble discount = 0.0.obs; // Reactive giảm giá từ promo
   User user = Get.find<UserController>().userCurrent;
   List<String> shipMethod = ["Thường (Normal)", "Nhanh (Express)"];
@@ -65,9 +65,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   void _updateShipFee(String? method) {
     if (method == "Thường (Normal)") {
-      shipFee.value = 20000.0;
+      shipFee.value = 5000.0;
     } else if (method == "Nhanh (Express)") {
-      shipFee.value = 40000.0;
+      shipFee.value = 10000.0;
     }
   }
 
@@ -471,13 +471,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
                             String getSuccessUrl(String paymentMethod) {
                               switch (paymentMethod) {
                                 case 'VNPAY':
-                                  return "${AppConstants.NGROK}/api/v1/payments/vnpay-return";
+                                  return "${AppConstants.BASE_URL}/payments/vnpay-return";
                                 case 'MOMO':
-                                  return "${AppConstants.NGROK}/api/v1/payments/momo-return";
+                                  return "${AppConstants.BASE_URL}/payments/momo-return";
                                 case 'ZALOPAY':
-                                  return "${AppConstants.NGROK}/api/v1/payment-result";
+                                  return "${AppConstants.BASE_URL}/payments/payment-result";
                                 default:
-                                  return "${AppConstants.NGROK}/api/v1/payments/success";
+                                  return "${AppConstants.BASE_URL}/payments/success";
                               }
                             }
 

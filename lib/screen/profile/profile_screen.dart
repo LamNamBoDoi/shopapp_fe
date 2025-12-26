@@ -9,6 +9,7 @@ import 'package:shopapp_v1/screen/notification/notification_screen.dart';
 import 'package:shopapp_v1/screen/order/order_screen.dart';
 import 'package:shopapp_v1/screen/review/review_screen.dart';
 import 'package:shopapp_v1/screen/setting/setting_screen.dart';
+import 'package:shopapp_v1/screen/password/change_password_screen.dart';
 import 'package:shopapp_v1/utils/app_constants.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -41,6 +42,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       'icon': Icons.notifications_outlined,
       'title': 'notification',
       'function': () => Get.to(() => NotificationScreen())
+    },
+    {
+      'icon': Icons.lock_outline,
+      'title': 'change_password',
+      'subtitle': 'Secure with E2EE',
+      'function': () => Get.to(() => const ChangePasswordScreen())
     },
     {
       'icon': Icons.settings,
@@ -195,6 +202,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         fontSize: 16,
                       ),
                     ),
+                    subtitle: item['subtitle'] != null
+                        ? Row(
+                            children: [
+                              Icon(
+                                Icons.lock,
+                                size: 12,
+                                color: Colors.green[700],
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                item['subtitle'],
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.green[700],
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          )
+                        : null,
                     trailing: Icon(
                       Icons.arrow_forward_ios,
                       size: 16,
@@ -217,7 +244,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Get.find<PersistentTabController>().jumpToTab(0);
                   }
                   await userCtl.clearUser();
-                  authCtl.logout();
+                  await authCtl.logout();
 
                   await Future.delayed(Duration(milliseconds: 100));
                   Get.offAllNamed(RouteHelper.dashboard);

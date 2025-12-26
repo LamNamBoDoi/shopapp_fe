@@ -6,6 +6,7 @@ import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 import 'package:shopapp_v1/controller/auth_controller.dart';
 import 'package:shopapp_v1/controller/notification_controller.dart';
 import 'package:shopapp_v1/controller/user_controller.dart';
+import 'package:shopapp_v1/data/service/e2ee_api_service.dart';
 import 'package:shopapp_v1/screen/dashboard/dashboard_screen.dart';
 import 'package:shopapp_v1/screen/sign_up/sign_up_screen.dart';
 import 'package:shopapp_v1/utils/color_resource.dart';
@@ -118,6 +119,22 @@ class _SignInScreenState extends State<SignInScreen> {
                             .then((value) async {
                           if (value == 200) {
                             await userCtrl.getCurrentUser();
+
+                            // 🔐 Register E2EE public key
+                            try {
+                              final e2eeApiService = Get.find<E2eeApiService>();
+                              final registered =
+                                  await e2eeApiService.registerPublicKey();
+                              if (registered) {
+                                print(
+                                    '✅ E2EE public key registered successfully');
+                              } else {
+                                print('⚠️ Failed to register E2EE public key');
+                              }
+                            } catch (e) {
+                              print('❌ E2EE registration error: $e');
+                            }
+
                             String? token =
                                 await FirebaseMessaging.instance.getToken();
                             Get.find<PersistentTabController>().jumpToTab(0);

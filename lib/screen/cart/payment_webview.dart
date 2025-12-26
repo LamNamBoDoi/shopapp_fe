@@ -53,6 +53,22 @@ class _PaymentWebViewState extends State<PaymentWebView> {
       },
       child: Scaffold(
         appBar: AppBar(
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back),
+            onPressed: () {
+              if (_webViewController != null) {
+                _webViewController!.canGoBack().then((canGoBack) {
+                  if (canGoBack) {
+                    _webViewController!.goBack();
+                  } else {
+                    Get.back();
+                  }
+                });
+              } else {
+                Get.back();
+              }
+            },
+          ),
           title: Text('Thanh toán'),
           actions: [
             IconButton(

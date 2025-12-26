@@ -75,7 +75,8 @@ class CategorySliver extends StatelessWidget {
                                       padding: const EdgeInsets.all(10),
                                       decoration: BoxDecoration(
                                         color: isSelected
-                                            ? Colors.red
+                                            ? const Color.fromARGB(
+                                                255, 133, 208, 133)
                                             : const Color(0xFFE6E9D4),
                                         borderRadius: BorderRadius.circular(8),
                                         boxShadow: const [
